@@ -1,0 +1,385 @@
+import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Languages, Mail, Phone, FileDown, Linkedin, Globe, CheckCircle2, ExternalLink, Send } from "lucide-react";
+
+// ---------- CONFIG: Edit these to personalize ---------- //
+const PROFILE = {
+  name: "Nkosenhle Mesuli",
+  tagline: "Zulu ↔ English Translator • Precise • Culturally Tuned",
+  location: "South Africa",
+  email: "nkosenhlesondezi@gmail.com",
+  whatsapp: "+27 78 256 7107",
+  linkedin: "https://www.linkedin.com/in/your-handle",
+  website: "https://your-domain.com",
+  cvUrl: "/cv/Nkosenhle-Mesuli-CV.pdf", // place your CV file in /public/cv/
+  languages: [
+    { pair: "English ↔ Zulu", level: "Native / Professional" },
+    { pair: "English ↔ Afrikaans", level: "Professional" },
+  ],
+  tools: ["MemoQ", "SDL Trados", "CafeTran", "Wordfast", "MS Office", "LaTeX"],
+  services: [
+    "Document Translation",
+    "Website & App Localization",
+    "Subtitling & Transcription",
+    "Editing & Proofreading",
+    "Terminology Management",
+  ],
+  specialties: ["Legal", "Medical", "Technical", "Education", "Marketing"],
+};
+
+const PROJECTS = [
+  {
+    title: "UN Health Outreach Brochure",
+    client: "NGO",
+    year: "2024",
+    pair: "English → Zulu",
+    type: "Medical",
+    words: 4200,
+    link: "#",
+  },
+  {
+    title: "E‑commerce Website UI Copy",
+    client: "Retail Startup",
+    year: "2025",
+    pair: "English → Zulu",
+    type: "Marketing",
+    words: 6800,
+    link: "#",
+  },
+  {
+    title: "Safety Manual for Industrial Pumps",
+    client: "Engineering Co.",
+    year: "2023",
+    pair: "English → Afrikaans",
+    type: "Technical",
+    words: 12000,
+    link: "#",
+  },
+  {
+    title: "University Admissions Guide",
+    client: "Higher Ed",
+    year: "2022",
+    pair: "English → Zulu",
+    type: "Education",
+    words: 9500,
+    link: "#",
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    name: "Thandi M.",
+    role: "Project Manager, NGO",
+    quote:
+      "Accurate, fast, and culturally sensitive. Nkosenhle improved the impact of our health materials.",
+  },
+  {
+    name: "D. Botha",
+    role: "CTO, Engineering Co.",
+    quote:
+      "Technical terms were spot-on. The localization saved our support team countless hours.",
+  },
+];
+
+// ---------- Helpers ---------- //
+const container = {
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+};
+
+function Section({ id, title, children, subtitle }) {
+  return (
+    <section id={id} className="py-16 scroll-mt-24">
+      <div className="max-w-6xl mx-auto px-4">
+        <motion.div variants={container} initial="hidden" whileInView="show" viewport={{ once: true }}>
+          <h2 className="text-3xl font-semibold tracking-tight">{title}</h2>
+          {subtitle && <p className="mt-1 text-muted-foreground">{subtitle}</p>}
+          <div className="mt-8">{children}</div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+// ---------- Main Component ---------- //
+export default function TranslatorPortfolio() {
+  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState("All");
+
+  const filtered = useMemo(() => {
+    return PROJECTS.filter((p) =>
+      (tab === "All" || p.type === tab || p.pair === tab) &&
+      [p.title, p.client, p.pair, p.type, p.year].join(" ").toLowerCase().includes(query.toLowerCase())
+    );
+  }, [query, tab]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 text-foreground">
+      {/* Navbar */}
+      <header className="sticky top-0 z-40 backdrop-blur supports-[backdrop-filter]:bg-background/70 border-b">
+        <nav className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+          <a href="#home" className="font-semibold tracking-tight">{PROFILE.name}</a>
+          <div className="hidden md:flex items-center gap-6">
+            <a href="#home" className="hover:underline">Home</a>
+            <a href="#about" className="hover:underline">About</a>
+            <a href="#portfolio" className="hover:underline">Projects</a>
+            <a href="#contact" className="hover:underline">Contact</a>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button asChild>
+              <a href={PROFILE.cvUrl} target="_blank" rel="noreferrer">
+                <FileDown className="mr-2 h-4 w-4" /> Download CV
+              </a>
+            </Button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Hero */}
+      <section id="home" className="pt-20 md:pt-28 pb-12">
+        <div className="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-center">
+          <div>
+            <motion.h1
+              className="text-4xl md:text-5xl font-bold leading-tight"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              {PROFILE.tagline}
+            </motion.h1>
+            <p className="mt-4 text-muted-foreground">
+              I help brands, institutions, and startups communicate clearly across Zulu, English, and Afrikaans — with accuracy, cultural fluency, and on-time delivery.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild>
+                <a href="#portfolio">
+                  <Languages className="mr-2 h-4 w-4" /> View Projects
+                </a>
+              </Button>
+              <Button variant="outline" asChild>
+                <a href="#contact">
+                  <Send className="mr-2 h-4 w-4" /> Get a Quote
+                </a>
+              </Button>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {PROFILE.specialties.map((s) => (
+                <Badge key={s} className="text-sm" variant="secondary">{s}</Badge>
+              ))}
+            </div>
+          </div>
+          <Card className="md:ml-auto">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Globe className="h-5 w-5" /> Language Pairs</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-3">
+                {PROFILE.languages.map((l) => (
+                  <li key={l.pair} className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5" />
+                    <div>
+                      <p className="font-medium">{l.pair}</p>
+                      <p className="text-sm text-muted-foreground">{l.level}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6">
+                <p className="text-sm font-medium mb-2">Tools</p>
+                <div className="flex flex-wrap gap-2">
+                  {PROFILE.tools.map((t) => (
+                    <Badge key={t} variant="outline">{t}</Badge>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* About / CV */}
+      <Section id="about" title="About & CV" subtitle="Experience, skills, and services at a glance.">
+        <div className="grid md:grid-cols-3 gap-6">
+          <Card className="md:col-span-2">
+            <CardHeader>
+              <CardTitle>Profile</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p>
+                I’m a professional translator based in {PROFILE.location}. I specialize in translation and localization for
+                {" "}
+                {PROFILE.specialties.slice(0, -1).join(", ")} and {PROFILE.specialties.slice(-1)}.
+              </p>
+              <div>
+                <p className="text-sm font-medium mb-2">Services</p>
+                <div className="flex flex-wrap gap-2">
+                  {PROFILE.services.map((s) => (
+                    <Badge key={s} variant="secondary">{s}</Badge>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Button asChild>
+                  <a href={PROFILE.cvUrl} target="_blank" rel="noreferrer">
+                    <FileDown className="mr-2 h-4 w-4" /> Download CV
+                  </a>
+                </Button>
+                <Button variant="outline" asChild>
+                  <a href="#contact">
+                    <Send className="mr-2 h-4 w-4" /> Request Quote
+                  </a>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Contact Quick Links</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <a className="flex items-center gap-2 hover:underline" href={`mailto:${PROFILE.email}`}>
+                <Mail className="h-4 w-4" /> {PROFILE.email}
+              </a>
+              <a className="flex items-center gap-2 hover:underline" href={`https://wa.me/${PROFILE.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">
+                <Phone className="h-4 w-4" /> WhatsApp {PROFILE.whatsapp}
+              </a>
+              <a className="flex items-center gap-2 hover:underline" href={PROFILE.linkedin} target="_blank" rel="noreferrer">
+                <Linkedin className="h-4 w-4" /> LinkedIn
+              </a>
+              <a className="flex items-center gap-2 hover:underline" href={PROFILE.website} target="_blank" rel="noreferrer">
+                <Globe className="h-4 w-4" /> {PROFILE.website}
+              </a>
+            </CardContent>
+          </Card>
+        </div>
+      </Section>
+
+      {/* Portfolio */}
+      <Section id="portfolio" title="Translation Projects" subtitle="Selected work. Filter by type or language pair.">
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList className="flex flex-wrap">
+            {[
+              "All",
+              ...Array.from(new Set(PROJECTS.map((p) => p.type))),
+              ...Array.from(new Set(PROJECTS.map((p) => p.pair))),
+            ].map((t) => (
+              <TabsTrigger key={t} value={t}>{t}</TabsTrigger>
+            ))}
+          </TabsList>
+          <div className="mt-4">
+            <Input
+              placeholder="Search projects by title, client, year…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <TabsContent value={tab} className="mt-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filtered.map((p) => (
+                <Card key={p.title} className="group">
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between gap-3">
+                      <span>{p.title}</span>
+                      <Badge variant="outline">{p.year}</Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <div className="text-sm text-muted-foreground">{p.client}</div>
+                    <div className="flex flex-wrap gap-2">
+                      <Badge variant="secondary">{p.pair}</Badge>
+                      <Badge variant="secondary">{p.type}</Badge>
+                      <Badge variant="outline">{p.words.toLocaleString()} words</Badge>
+                    </div>
+                    <div className="pt-2">
+                      <a className="inline-flex items-center gap-1 hover:underline" href={p.link}>
+                        View sample <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </Section>
+
+      {/* Testimonials */}
+      <Section id="testimonials" title="What Clients Say">
+        <div className="grid md:grid-cols-2 gap-6">
+          {TESTIMONIALS.map((t) => (
+            <Card key={t.name}>
+              <CardHeader>
+                <CardTitle className="text-base">{t.name} • <span className="font-normal text-muted-foreground">{t.role}</span></CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="italic leading-relaxed">“{t.quote}”</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      {/* Contact */}
+      <Section id="contact" title="Get in Touch" subtitle="Tell me about your project for a fast quote.">
+        <div className="grid md:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Message Form</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {/* Replace action with your Formspree / Web3Forms endpoint or a backend route */}
+              <form action="https://formspree.io/f/yourid" method="POST" className="space-y-4">
+                <Input name="name" placeholder="Your name" required />
+                <Input name="email" type="email" placeholder="Email" required />
+                <Input name="language_pair" placeholder="Language pair (e.g., English → Zulu)" />
+                <Textarea name="message" placeholder="Tell me about your project…" rows={6} required />
+                <Button type="submit" className="w-full">
+                  <Send className="mr-2 h-4 w-4" /> Send Message
+                </Button>
+              </form>
+              <p className="mt-2 text-xs text-muted-foreground">
+                By submitting, you agree to be contacted about your request.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Direct Contacts</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <a className="flex items-center gap-2 hover:underline" href={`mailto:${PROFILE.email}`}>
+                <Mail className="h-4 w-4" /> {PROFILE.email}
+              </a>
+              <a className="flex items-center gap-2 hover:underline" href={`https://wa.me/${PROFILE.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">
+                <Phone className="h-4 w-4" /> WhatsApp {PROFILE.whatsapp}
+              </a>
+              <a className="flex items-center gap-2 hover:underline" href={PROFILE.linkedin} target="_blank" rel="noreferrer">
+                <Linkedin className="h-4 w-4" /> LinkedIn
+              </a>
+            </CardContent>
+          </Card>
+        </div>
+      </Section>
+
+      {/* Footer */}
+      <footer className="py-10 border-t">
+        <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
+          <span>© {new Date().getFullYear()} {PROFILE.name}. All rights reserved.</span>
+          <div className="flex items-center gap-4">
+            <a href="#about" className="hover:underline">About</a>
+            <a href="#portfolio" className="hover:underline">Projects</a>
+            <a href="#contact" className="hover:underline">Contact</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
